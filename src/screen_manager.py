@@ -15,6 +15,7 @@ from src.panels.multi_page_panel import MultiPagePanel
 from src.panels.summary_collectables_page import SummaryCollectablesPage
 from src.panels.summary_enemies_page import SummaryEnemiesPage
 from src.panels.summary_trophy_page import SummaryTrophyPage
+from src.panels.you_win_story_page import YouWinStoryPage
 
 
 class ScreenManager:
@@ -28,7 +29,6 @@ class ScreenManager:
         GameStatus.NEXT_LEVEL,
         GameStatus.LEVEL_COMPLETED,
         GameStatus.GAME_OVER,
-        GameStatus.YOU_WIN,
     })
 
     def __init__(self, screen: pygame.Surface, game_manager: GameManager) -> None:
@@ -56,10 +56,11 @@ class ScreenManager:
         self._header = Header(self._screen, self._header_surface, self._game_manager)
         self._dashboard = Dashboard(self._screen, self._dashboard_surface, self._game_manager)
 
-        # Studio page, loading page, first page, dialogs and summary panel
+        # Studio page, loading page, first page, you win story page, dialogs and summary panel
         self._studio_page = None
         self._loading_page = None
         self._first_page = None
+        self._you_win_story_page = None
         self._menu_dialog = None
         self._message_dialog = None
         self._summary_panel = None
@@ -88,6 +89,8 @@ class ScreenManager:
             self._menu_dialog.draw()
         elif status == GameStatus.GAME_IS_PAUSED:
             self._menu_dialog.draw()
+        elif status == GameStatus.YOU_WIN:
+            self._you_win_story_page.draw()
         elif status == GameStatus.SUMMARY:
             self._summary_panel.draw()
         elif status in self.MESSAGE_DIALOG_STATUSES:
@@ -116,6 +119,28 @@ class ScreenManager:
         self._game_manager.set_first_page()
         self.clean_screen()
         self._load_first_page()
+
+    def show_you_win_story_page(self) -> None:
+        """
+        Switch to the 'you win' status, clear the screen and load the story page from its first slide.
+        """
+        self._game_manager.set_you_win()
+        self.clean_screen()
+        self._load_you_win_story_page()
+
+    def show_next_you_win_story_slide(self) -> None:
+        """
+        Turn the 'you win' story page to the next slide.
+        """
+        self._you_win_story_page.show_next_slide()
+
+    def is_last_you_win_story_slide(self) -> bool:
+        """
+        Return True when the 'you win' story page shows its last slide.
+
+        :return: True on the last slide of the story
+        """
+        return self._you_win_story_page.is_last_slide
 
     def show_next_level_dialog(self) -> None:
         """
@@ -167,12 +192,6 @@ class ScreenManager:
         """
         self._message_dialog = DialogFactory.create_game_over_dialog(self._screen)
 
-    def load_you_win_message_dialog(self) -> None:
-        """
-        Create the 'you win' dialog.
-        """
-        self._message_dialog = DialogFactory.create_you_win_dialog(self._screen)
-
     def load_summary_panel(self, player_won: bool) -> None:
         """
         Create the end of game summary panel (trophy, enemies and collectables pages)
@@ -209,6 +228,12 @@ class ScreenManager:
             self._first_page_selected_index = self._menu_dialog.get_selected_index()
         self._first_page = None
         self._menu_dialog = None
+
+    def dispose_you_win_story_page(self) -> None:
+        """
+        Remove the 'you win' story page.
+        """
+        self._you_win_story_page = None
 
     def dispose_menu_dialog(self) -> None:
         """
@@ -308,3 +333,7 @@ class ScreenManager:
                                                                       self._game_manager.current_level_details.name,
                                                                       self._game_manager.current_level_details.description,
                                                                       self._game_manager.current_level_details.secret_code)
+
+    def _load_you_win_story_page(self) -> None:
+        # Create the 'you win' story page
+        self._you_win_story_page = YouWinStoryPage(self._screen)

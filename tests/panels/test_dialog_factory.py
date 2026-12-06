@@ -197,17 +197,6 @@ class TestCreateGameOverDialog:
         ]
 
 
-class TestCreateYouWinDialog:
-    def test_builds_you_win_message(self, screen):
-        dialog = DialogFactory.create_you_win_dialog(screen)
-
-        assert (dialog.width, dialog.height, dialog.top_margin) == (740, 130, 20)
-        assert message_values(dialog.messages) == [
-            ('YOU WIN', Settings.HIGHLIGHTED_TEXT_COLOR, 40),
-            ('Press the SPACE button to open summary page', Settings.TEXT_COLOR, 20),
-        ]
-
-
 class TestCreateSecretCodeDialog:
     def test_without_response_messages_shows_cancel_hint(self, screen):
         dialog = DialogFactory.create_secret_code_dialog(screen, 'ABC')

@@ -582,8 +582,7 @@ def enter_game_over(game: GameUnderTest) -> None:
 
 def enter_you_win(game: GameUnderTest) -> None:
     game.screen_manager.dispose_first_page()
-    game.game_manager.set_you_win()
-    game.screen_manager.load_you_win_message_dialog()
+    game.screen_manager.show_you_win_story_page()
 
 
 def enter_summary(game: GameUnderTest) -> None:
@@ -646,14 +645,10 @@ class TestKeyboardLevelCompleted:
         assert game.screen_manager.message_dialog is level_completed_dialog
 
 
-class TestKeyboardGameOverAndYouWin:
-    @pytest.mark.parametrize('enter_status, expected_player_won', [
-        (enter_game_over, False),
-        (enter_you_win, True),
-    ], ids=['game_over', 'you_win'])
+class TestKeyboardGameOver:
     @pytest.mark.parametrize('key', [pygame.K_SPACE, pygame.K_RETURN], ids=['space', 'return'])
-    def test_space_or_return_opens_summary(self, game, enter_status, expected_player_won, key):
-        enter_status(game)
+    def test_space_or_return_opens_summary(self, game, key):
+        enter_game_over(game)
 
         is_running = game.keyboard_controller.handle_keyboard_buttons_down(key_down_event(key))
 
@@ -661,22 +656,47 @@ class TestKeyboardGameOverAndYouWin:
         assert game.game_manager.game_status == GameStatus.SUMMARY
         assert game.screen_manager.message_dialog is None
         assert game.screen_manager.summary_panel.current_page_index == 0
-        assert game.screen_manager.summary_panel.pages[0].player_won is expected_player_won
+        assert game.screen_manager.summary_panel.pages[0].player_won is False
 
-    @pytest.mark.parametrize('enter_status, expected_status', [
-        (enter_game_over, GameStatus.GAME_OVER),
-        (enter_you_win, GameStatus.YOU_WIN),
-    ], ids=['game_over', 'you_win'])
-    def test_other_key_keeps_dialog(self, game, enter_status, expected_status):
-        enter_status(game)
+    def test_other_key_keeps_dialog(self, game):
+        enter_game_over(game)
         dialog = game.screen_manager.message_dialog
 
         is_running = game.keyboard_controller.handle_keyboard_buttons_down(key_down_event(pygame.K_ESCAPE))
 
         assert is_running is True
-        assert game.game_manager.game_status == expected_status
+        assert game.game_manager.game_status == GameStatus.GAME_OVER
         assert game.screen_manager.message_dialog is dialog
         assert game.screen_manager.summary_panel is None
+
+
+class TestKeyboardYouWin:
+    @pytest.mark.parametrize('key', [pygame.K_SPACE, pygame.K_RETURN, pygame.K_ESCAPE, pygame.K_a])
+    def test_any_key_shows_next_story_slide(self, game, key):
+        enter_you_win(game)
+        you_win_story_page = game.screen_manager.you_win_story_page
+
+        is_running = game.keyboard_controller.handle_keyboard_buttons_down(key_down_event(key))
+
+        assert is_running is True
+        assert game.game_manager.game_status == GameStatus.YOU_WIN
+        assert game.screen_manager.you_win_story_page is you_win_story_page
+        assert you_win_story_page.slide_index == 1
+        assert game.screen_manager.summary_panel is None
+
+    @pytest.mark.parametrize('key', [pygame.K_SPACE, pygame.K_ESCAPE, pygame.K_a])
+    def test_any_key_on_last_story_slide_opens_summary(self, game, key):
+        enter_you_win(game)
+        you_win_story_page = game.screen_manager.you_win_story_page
+        you_win_story_page.slide_index = len(you_win_story_page.background_images) - 1
+
+        is_running = game.keyboard_controller.handle_keyboard_buttons_down(key_down_event(key))
+
+        assert is_running is True
+        assert game.game_manager.game_status == GameStatus.SUMMARY
+        assert game.screen_manager.you_win_story_page is None
+        assert game.screen_manager.summary_panel.current_page_index == 0
+        assert game.screen_manager.summary_panel.pages[0].player_won is True
 
 
 class TestKeyboardSummary:

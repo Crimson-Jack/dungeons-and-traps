@@ -67,6 +67,11 @@ class TestSingleImages:
     def test_game_over_image_is_scaled_to_given_size(self, get_image):
         assert get_image((100, 100)).get_size() == (100, 100)
 
+    def test_you_win_story_page_images_are_six_slides_scaled_to_given_size(self):
+        story_page_images = SpriteHelper.get_you_win_story_page_images((96, 64))
+
+        assert [image.get_size() for image in story_page_images] == [(96, 64)] * 6
+
 
 class TestFrameLists:
     @pytest.mark.parametrize('get_frames, number_of_frames, frame_size', [

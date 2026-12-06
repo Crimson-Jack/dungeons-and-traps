@@ -20,6 +20,7 @@ from src.panels.menu_box import MenuBox
 from src.panels.message_box import MessageBox
 from src.panels.multi_page_panel import MultiPagePanel
 from src.panels.studio_page import StudioPage
+from src.panels.you_win_story_page import YouWinStoryPage
 from src.screen_manager import ScreenManager
 
 
@@ -54,6 +55,10 @@ class ScreenManagerUnderTest:
     @property
     def first_page(self) -> FirstPage | None:
         return self.wrapped_screen_manager._first_page
+
+    @property
+    def you_win_story_page(self) -> YouWinStoryPage | None:
+        return self.wrapped_screen_manager._you_win_story_page
 
     @property
     def message_dialog(self) -> MessageBox | None:

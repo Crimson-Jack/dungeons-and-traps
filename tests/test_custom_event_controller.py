@@ -10,6 +10,7 @@ from src.enums.game_status import GameStatus
 from src.events import Events
 from src.level_stats import LevelStats
 from src.panels.message_box import MessageBox
+from src.panels.you_win_story_page import YouWinStoryPage
 
 
 PANEL_REFRESH_CALLS = [call.clean(), call.draw()]
@@ -160,16 +161,17 @@ class TestHandleCustomEvents:
         set_timer_mock.assert_called_once_with(Events.YOU_WIN_SUMMARY_EVENT,
                                                CustomEventController.END_OF_GAME_SUMMARY_DELAY_MS)
 
-    def test_you_win_summary_cancels_timer_and_shows_you_win_dialog(self, game_with_mocked_components,
-                                                                    set_timer_mock):
+    def test_you_win_summary_cancels_timer_and_shows_you_win_story_page(self, game_with_mocked_components,
+                                                                        set_timer_mock):
         game = game_with_mocked_components
 
         game.custom_event_controller.handle_custom_events(pygame.event.Event(Events.YOU_WIN_SUMMARY_EVENT))
 
         set_timer_mock.assert_called_once_with(Events.YOU_WIN_SUMMARY_EVENT, 0)
         assert game.game_manager.game_status == GameStatus.YOU_WIN
-        assert isinstance(game.screen_manager.message_dialog, MessageBox)
-        assert game.screen_manager.dashboard.method_calls == PANEL_REFRESH_CALLS
+        assert isinstance(game.screen_manager.you_win_story_page, YouWinStoryPage)
+        assert game.screen_manager.you_win_story_page.slide_index == 0
+        assert game.screen_manager.message_dialog is None
 
     @pytest.mark.refactoring
     def test_next_level_with_all_enemies_defeated_awards_completion_bonus(self, game_with_mocked_components):

@@ -188,8 +188,6 @@ class CustomEventController:
         self._screen_manager.refresh_dashboard_surface()
 
     def _handle_you_win_summary_event(self, _event: pygame.event.Event) -> None:
-        # Cancel the summary timer, switch to the 'you win' status, show its dialog and refresh the dashboard
+        # Cancel the summary timer and show the 'you win' story page
         pygame.time.set_timer(Events.YOU_WIN_SUMMARY_EVENT, 0)
-        self._game_manager.set_you_win()
-        self._screen_manager.load_you_win_message_dialog()
-        self._screen_manager.refresh_dashboard_surface()
+        self._screen_manager.show_you_win_story_page()

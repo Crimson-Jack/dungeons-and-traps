@@ -115,15 +115,6 @@ class DialogFactory:
                           Settings.MESSAGE_BORDER_COLOR, messages)
 
     @staticmethod
-    def create_you_win_dialog(screen: pygame.Surface) -> MessageBox:
-        messages = [
-            Message('YOU WIN', Settings.HIGHLIGHTED_TEXT_COLOR, 40),
-            Message('Press the SPACE button to open summary page', Settings.TEXT_COLOR, 20),
-        ]
-        return MessageBox(screen, 740, 130, 20, Settings.MESSAGE_BACKGROUND_COLOR,
-                          Settings.MESSAGE_BORDER_COLOR, messages)
-
-    @staticmethod
     def create_secret_code_dialog(screen: pygame.Surface, secret_code_text: str,
                                   dialog_response_messages: list[Message] | None = None) -> MessageBox:
         messages = [

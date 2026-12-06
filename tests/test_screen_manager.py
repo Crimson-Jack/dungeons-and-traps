@@ -6,7 +6,8 @@ from src.enums.game_status import GameStatus
 from src.screen_manager import ScreenManager
 
 
-SCREEN_COMPONENT_NAMES = ('level', 'studio_page', 'loading_page', 'first_page','menu_dialog', 'message_dialog', 'summary_panel')
+SCREEN_COMPONENT_NAMES = ('level', 'studio_page', 'loading_page', 'first_page', 'you_win_story_page', 'menu_dialog',
+                          'message_dialog', 'summary_panel')
 
 
 RUN_CURRENT_SCREEN_CASES = [
@@ -23,7 +24,7 @@ RUN_CURRENT_SCREEN_CASES = [
     (GameStatus.NEXT_LEVEL, {'message_dialog': [call.draw()]}),
     (GameStatus.LEVEL_COMPLETED, {'message_dialog': [call.draw()]}),
     (GameStatus.GAME_OVER, {'message_dialog': [call.draw()]}),
-    (GameStatus.YOU_WIN, {'message_dialog': [call.draw()]}),
+    (GameStatus.YOU_WIN, {'you_win_story_page': [call.draw()]}),
 ]
 
 
@@ -45,5 +46,5 @@ class TestRunCurrentScreen:
     def test_message_dialog_statuses(self):
         assert ScreenManager.MESSAGE_DIALOG_STATUSES == {
             GameStatus.CREDITS, GameStatus.SECRET_CODE, GameStatus.SECRET_CODE_IS_VALID,
-            GameStatus.NEXT_LEVEL, GameStatus.LEVEL_COMPLETED, GameStatus.GAME_OVER, GameStatus.YOU_WIN,
+            GameStatus.NEXT_LEVEL, GameStatus.LEVEL_COMPLETED, GameStatus.GAME_OVER,
         }

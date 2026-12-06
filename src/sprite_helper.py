@@ -524,6 +524,23 @@ class SpriteHelper:
         return SpriteHelper._get_page_image('img/studio-page.png', size)
 
     @staticmethod
+    def get_you_win_story_page_images(size: tuple[int, int]) -> list[pygame.Surface]:
+        """
+        Return the slides of the story shown after winning the game, in story order, scaled to the size.
+
+        :param size: size of every returned image
+        :return: list of story slide images
+        """
+        return [
+            SpriteHelper._get_page_image('img/game-over-pages_01.png', size),
+            SpriteHelper._get_page_image('img/game-over-pages_02.png', size),
+            SpriteHelper._get_page_image('img/game-over-pages_03.png', size),
+            SpriteHelper._get_page_image('img/game-over-pages_04.png', size),
+            SpriteHelper._get_page_image('img/game-over-pages_05.png', size),
+            SpriteHelper._get_page_image('img/game-over-pages_06.png', size),
+        ]
+
+    @staticmethod
     def _create_sprite_sheet(path: str,
                              source_size: tuple[int, int] = SOURCE_TILE_SIZE,
                              scaled_size: tuple[float, float] = SCALED_TILE_SIZE) -> SpriteSheet:
