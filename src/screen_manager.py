@@ -194,8 +194,8 @@ class ScreenManager:
 
     def load_summary_panel(self, player_won: bool) -> None:
         """
-        Create the end of game summary panel (trophy, enemies and collectables pages)
-        and switch to the summary status.
+        Create the end of game summary panel (the trophy page, then the enemies and collectables pages
+        when there were any enemies or collectables) and switch to the summary status.
 
         :param player_won: True when the player completed the game, False after game over
         """
@@ -203,7 +203,7 @@ class ScreenManager:
         pages = (
             [SummaryTrophyPage(self._game_manager.score, player_won)]
             + SummaryEnemiesPage.create_pages(self._game_manager.get_aggregate_kill_stats())
-            + [SummaryCollectablesPage(diamond_record, key_record, bonus_record)]
+            + SummaryCollectablesPage.create_pages(diamond_record, key_record, bonus_record)
         )
         self._summary_panel = MultiPagePanel(self._screen, pages)
         self._game_manager.set_summary()

@@ -19,6 +19,21 @@ class SummaryCollectablesPage(PanelPage):
         self.font_header = pygame.font.Font(self.FONT_PATH, 20)
         self.font_row    = pygame.font.Font(self.FONT_PATH, 16)
 
+    @classmethod
+    def create_pages(cls, diamond_record: CollectableRecord, key_record: CollectableRecord,
+                     bonus_record: BonusRecord) -> list:
+        """
+        Create the collectables page, or no page when there were no diamonds, no keys and no awarded bonus.
+
+        :param diamond_record: diamond totals of all played levels
+        :param key_record: key totals of all played levels
+        :param bonus_record: bonus totals of all played levels
+        :return: list with the collectables page, or an empty list
+        """
+        if diamond_record.count == 0 and key_record.count == 0 and bonus_record.awarded == 0:
+            return []
+        return [cls(diamond_record, key_record, bonus_record)]
+
     @property
     def title(self) -> str:
         return 'COLLECTABLES'

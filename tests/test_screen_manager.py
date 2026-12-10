@@ -3,6 +3,8 @@ from unittest.mock import Mock, call
 import pytest
 
 from src.enums.game_status import GameStatus
+from src.level_stats import LevelStats
+from src.panels.summary_trophy_page import SummaryTrophyPage
 from src.screen_manager import ScreenManager
 
 
@@ -48,3 +50,14 @@ class TestRunCurrentScreen:
             GameStatus.CREDITS, GameStatus.SECRET_CODE, GameStatus.SECRET_CODE_IS_VALID,
             GameStatus.NEXT_LEVEL, GameStatus.LEVEL_COMPLETED, GameStatus.GAME_OVER,
         }
+
+
+class TestLoadSummaryPanel:
+    @pytest.mark.refactoring
+    def test_without_enemies_and_collectables_shows_only_trophy_page(self, game):
+        game.game_manager._level_stats = [LevelStats()]
+
+        game.screen_manager.load_summary_panel(player_won=True)
+
+        assert [type(page) for page in game.screen_manager.summary_panel.pages] == [SummaryTrophyPage]
+        assert game.game_manager.game_status == GameStatus.SUMMARY

@@ -42,7 +42,7 @@ class SummaryEnemiesPage(PanelPage):
             if record.count > 0
         ]
         pages = []
-        for offset in range(0, max(len(all_rows), 1), cls.MAX_ROWS_PER_PAGE):
+        for offset in range(0, len(all_rows), cls.MAX_ROWS_PER_PAGE):
             pages.append(cls(all_rows[offset:offset + cls.MAX_ROWS_PER_PAGE]))
         return pages
 
