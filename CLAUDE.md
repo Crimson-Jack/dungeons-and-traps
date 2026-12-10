@@ -91,7 +91,7 @@ venv\Scripts\python.exe -m pytest tests/
 
 - **`src/game.py:Game`** — the main game loop. Creates the window, `GameManager`, `ScreenManager`, `KeyboardController` and `CustomEventController`, then each frame passes key events to `KeyboardController`, every event to `CustomEventController`, and draws the current screen through `ScreenManager`.
 
-- **`src/screen_manager.py:ScreenManager`** — what is currently on screen. Owns the three UI surfaces (header, dashboard, game area), the current `Level`, `Header`, `Dashboard`, and the studio page, first page, dialogs and summary panel. Draws the current screen each frame (`run_current_screen()`), loads/disposes pages and dialogs, refreshes panels, and rebuilds the level. Never calls `Game` — controllers always read `screen_manager.level` at call time, because the level object is replaced on restart and level change.
+- **`src/screen_manager.py:ScreenManager`** — what is currently on screen. Owns the three UI surfaces (header, dashboard, game area), the current `Level`, `Header`, `Dashboard`, and the studio page, loading page, first page, 'you win' story page, dialogs and summary panel. Draws the current screen each frame (`run_current_screen()`), loads/disposes pages and dialogs, refreshes panels, and rebuilds the level. Never calls `Game` — controllers always read `screen_manager.level` at call time, because the level object is replaced on restart and level change.
 
 - **`src/custom_event_controller.py:CustomEventController`** — reactions to custom game events posted by sprites and timers. Maps each `Events` type to a handler (`custom_event_handlers`) that calls `Level` methods (through `screen_manager.level`), refreshes panels, shows end-of-level/game dialogs, and schedules follow-up events with `pygame.time.set_timer`. Uses only `GameManager` and `ScreenManager`.
 
@@ -123,6 +123,11 @@ Sprites communicate back to the game loop via Pygame custom events defined in `E
 - Collecting all diamonds posts `EXIT_POINT_IS_OPEN_EVENT` or `CREATE_BOSS_OCTOPUS_EVENT` (depending on `LevelDetails.exit_point_enabled`).
 - Enemy death posts `ADD_TOMBSTONE_EVENT` with a position dict.
 - Level completion triggers a chain: `START_TELEPORT_PLAYER_TO_NEXT_LEVEL_EVENT` → (1s delay) → `FINISH_TELEPORT_PLAYER_TO_NEXT_LEVEL_EVENT` → `NEXT_LEVEL_EVENT`.
+- Completing the final level (`LevelDetails.is_final_level`, or the last entry of `LEVELS`) makes `GameManager.load_next_level()` post `YOU_WIN_EVENT` instead of `NEXT_LEVEL_EVENT` → (delay) → `YOU_WIN_SUMMARY_EVENT`, which shows the ending story (see below).
+
+### Ending Story
+
+After the final level the game switches to `GameStatus.YOU_WIN` and shows `YouWinStoryPage` (`src/panels/you_win_story_page.py`): six full-screen slides (`img/game-over-pages_01.png` … `_06.png`, 320×192 px scaled to 960×576), loaded by `SpriteHelper.get_you_win_story_page_images()`. Like the studio and loading pages, any key moves to the next slide (there is no skip); any key on the last slide closes the story and opens the summary panel with `player_won=True`. To add or remove a slide, change the image list in `SpriteHelper` — the page and `KeyboardController` take the last slide from the length of that list. Game over has no story and goes straight from its dialog to the summary.
 
 `CustomEventController.handle_custom_events()` is the single handler for all of these.
 
