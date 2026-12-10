@@ -17,10 +17,12 @@ class TestLevelCatalog:
 
         assert len(secret_codes) == len(set(secret_codes))
 
-    def test_only_last_campaign_level_is_final(self):
-        final_level_filenames = [level_details.source_file for level_details in LEVELS if level_details.is_final_level]
+    def test_final_levels_are_last_campaign_level_and_ending_test_map(self):
+        # basic_arena.tmx appears twice in the catalog, so the final levels are told apart by their secret codes
+        final_level_secret_codes = [level_details.secret_code for level_details in LEVELS
+                                    if level_details.is_final_level]
 
-        assert final_level_filenames == ['s01_level_09.tmx']
+        assert final_level_secret_codes == ['c9', 'a4']
 
     @pytest.mark.parametrize('level_details', LEVELS, ids=lambda level_details: level_details.source_file)
     def test_tmx_file_exists(self, level_details):

@@ -1,6 +1,7 @@
 import pygame
 import pytest
 
+from settings import Settings
 from src import level_catalog
 from src.enums.game_status import GameStatus
 from src.enums.weapon_type import WeaponType
@@ -689,12 +690,16 @@ class TestKeyboardYouWin:
         enter_you_win(game)
         you_win_story_page = game.screen_manager.you_win_story_page
         you_win_story_page.slide_index = len(you_win_story_page.background_images) - 1
+        you_win_story_page.background_images[-1].fill((255, 0, 0))
+        game.screen_manager.run_current_screen()
+        slide_top_left_corner = you_win_story_page.image_position
 
         is_running = game.keyboard_controller.handle_keyboard_buttons_down(key_down_event(key))
 
         assert is_running is True
         assert game.game_manager.game_status == GameStatus.SUMMARY
         assert game.screen_manager.you_win_story_page is None
+        assert pygame.display.get_surface().get_at(slide_top_left_corner)[:3] == Settings.GAME_BACKGROUND_COLOR
         assert game.screen_manager.summary_panel.current_page_index == 0
         assert game.screen_manager.summary_panel.pages[0].player_won is True
 

@@ -56,4 +56,5 @@ LEVELS: tuple[LevelDetails, ...] = (
     LevelDetails('basic.tmx', 'a1'),
     LevelDetails('basic_arena.tmx', 'a2', exit_point_enabled=False),
     LevelDetails('basic_open_arena.tmx', 'a3'),
+    LevelDetails('basic_arena.tmx', 'a4', exit_point_enabled=False, is_final_level=True),
 )

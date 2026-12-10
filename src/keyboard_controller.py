@@ -259,9 +259,11 @@ class KeyboardController:
         return True
 
     def _handle_you_win_keys(self, _event: pygame.event.Event) -> bool:
-        # Show the next story slide on any key; after the last slide close the story page and show the summary
+        # Show the next story slide on any key; after the last slide close the story page, clear the screen
+        # so no part of the slide stays around the summary panel, and show the summary
         if self._screen_manager.is_last_you_win_story_slide():
             self._screen_manager.dispose_you_win_story_page()
+            self._screen_manager.clean_screen()
             self._screen_manager.load_summary_panel(player_won=True)
         else:
             self._screen_manager.show_next_you_win_story_slide()
