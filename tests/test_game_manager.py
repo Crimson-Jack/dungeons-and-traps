@@ -65,6 +65,105 @@ class TestClearSettingsForFirstLevel:
         assert game_manager.number_of_explosions == 0
 
 
+class TestClearSettingsForCurrentLevel:
+    def test_restores_score_from_level_start(self, game_manager, post_event_mock):
+        game_manager.increase_score(300)
+        game_manager.clear_settings_for_next_level()
+        game_manager.increase_score(100)
+
+        game_manager.clear_settings_for_current_level()
+
+        assert game_manager.score == 300
+
+    def test_removes_weapons_and_ammunition_collected_on_level(self, game_manager, post_event_mock):
+        game_manager.collect_bow_powerup(10)
+
+        game_manager.clear_settings_for_current_level()
+
+        assert game_manager.weapon_type == WeaponType.NONE
+        assert game_manager.collected_weapons == [WeaponType.NONE]
+        assert game_manager.number_of_arrows == 0
+
+    def test_brings_back_ammunition_used_on_level(self, game_manager, post_event_mock):
+        game_manager.collect_bow_powerup(10)
+        game_manager.collect_explosion_powerup(3)
+        game_manager.clear_settings_for_next_level()
+        game_manager.decrease_number_of_arrows()
+        game_manager.decrease_number_of_explosions()
+
+        game_manager.clear_settings_for_current_level()
+
+        assert game_manager.weapon_type == WeaponType.EXPLOSION
+        assert game_manager.collected_weapons == [WeaponType.BOW, WeaponType.EXPLOSION]
+        assert game_manager.number_of_arrows == 10
+        assert game_manager.number_of_explosions == 3
+
+    @pytest.mark.refactoring
+    def test_brings_back_sword_energy_from_level_start(self, game_manager, post_event_mock):
+        game_manager.collect_sword_powerup()
+        game_manager._sword_energy = 60
+        game_manager.clear_settings_for_next_level()
+        game_manager.decrease_sword_energy()
+
+        game_manager.clear_settings_for_current_level()
+
+        assert game_manager.weapon_type == WeaponType.SWORD
+        assert game_manager._sword_energy == 60
+
+    def test_weapons_collected_after_level_start_do_not_change_stored_state(self, game_manager, post_event_mock):
+        game_manager.collect_sword_powerup()
+        game_manager.clear_settings_for_next_level()
+        game_manager.collect_bow_powerup(5)
+
+        game_manager.clear_settings_for_current_level()
+
+        assert game_manager.collected_weapons == [WeaponType.SWORD]
+
+    def test_restart_after_restart_restores_same_state(self, game_manager, post_event_mock):
+        game_manager.increase_score(200)
+        game_manager.clear_settings_for_next_level()
+        game_manager.increase_score(50)
+        game_manager.collect_bow_powerup(5)
+        game_manager.clear_settings_for_current_level()
+        game_manager.increase_score(70)
+        game_manager.collect_bow_powerup(5)
+
+        game_manager.clear_settings_for_current_level()
+
+        assert game_manager.score == 200
+        assert game_manager.number_of_arrows == 0
+
+    def test_keeps_lost_lives(self, game_manager):
+        game_manager.decrease_number_of_lives()
+
+        game_manager.clear_settings_for_current_level()
+
+        assert game_manager.lives == 1
+
+    def test_first_level_start_state_is_empty(self, game_manager, post_event_mock):
+        game_manager.increase_score(100)
+        game_manager.collect_bow_powerup(5)
+        game_manager.clear_settings_for_first_level()
+        game_manager.increase_score(40)
+
+        game_manager.clear_settings_for_current_level()
+
+        assert game_manager.score == 0
+        assert game_manager.collected_weapons == [WeaponType.NONE]
+
+
+class TestClearSettingsForNextLevel:
+    def test_score_with_completion_bonus_becomes_new_level_start(self, game_manager, post_event_mock):
+        game_manager.increase_score(100)
+        game_manager.award_completion_bonus(500)
+        game_manager.clear_settings_for_next_level()
+        game_manager.increase_score(30)
+
+        game_manager.clear_settings_for_current_level()
+
+        assert game_manager.score == 600
+
+
 @pytest.mark.refactoring
 class TestIsKeyCollected:
     def test_returns_false_when_no_key_is_collected(self, game_manager):

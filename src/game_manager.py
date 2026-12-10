@@ -10,6 +10,7 @@ from src.enums.enemy_type import EnemyType
 from src.enums.game_status import GameStatus
 from src.bonus_record import BonusRecord
 from src.collectable_record import CollectableRecord
+from src.level_start_state import LevelStartState
 from src.level_stats import LevelStats
 from src.enums.sound_effect import SoundEffect
 from src.level_catalog import LEVELS
@@ -62,6 +63,9 @@ class GameManager:
 
         # Level stats — one entry per level, persists until game over
         self._level_stats: list[LevelStats] = [LevelStats()]
+
+        # Score, weapons and ammunition at the start of the current level, restored when the level is restarted
+        self._level_start_state = self._create_level_start_state()
 
         # Sound
         self._sound_manager = SoundManager()
@@ -225,6 +229,8 @@ class GameManager:
 
         self._level_stats = [LevelStats()]
 
+        self._level_start_state = self._create_level_start_state()
+
     def clear_settings_for_next_level(self) -> None:
         """Move to the next level, keeping lives, score, weapons, player energy and lighting."""
         self._level_index += 1
@@ -243,10 +249,13 @@ class GameManager:
 
         self._level_stats.append(LevelStats())
 
+        self._level_start_state = self._create_level_start_state()
+
     def clear_settings_for_current_level(self) -> None:
         """
-        Prepare the current level to be played again: restore the light and the player energy
-        and reset the level statistics.
+        Prepare the current level to be played again: restore the light and the player energy,
+        bring back the score, weapons and ammunition from the start of the level
+        and reset the level statistics. Lost lives are not restored.
         """
         self._lighting_status = LightingStatus.LIGHT_ON
 
@@ -262,6 +271,8 @@ class GameManager:
         self._is_boss_visible = False
 
         self._check_point_position = None
+
+        self._restore_level_start_state()
 
         self.current_level_stats.reset()
 
@@ -686,3 +697,24 @@ class GameManager:
     def _reset_player_direction(self) -> None:
         # The player faces right at the start of a level and after losing a life
         self._player_movement_direction = Direction.RIGHT
+
+    def _create_level_start_state(self) -> LevelStartState:
+        # Take the current score, weapons and ammunition; the weapons are copied into a tuple,
+        # so collecting weapons later does not change the stored state
+        return LevelStartState(
+            score=self._score,
+            weapon_type=self._weapon_type,
+            collected_weapons=tuple(self._collected_weapons),
+            number_of_arrows=self._number_of_arrows,
+            number_of_explosions=self._number_of_explosions,
+            sword_energy=self._sword_energy,
+        )
+
+    def _restore_level_start_state(self) -> None:
+        # Bring back the score, weapons and ammunition stored when the level started
+        self._score = self._level_start_state.score
+        self._weapon_type = self._level_start_state.weapon_type
+        self._collected_weapons = list(self._level_start_state.collected_weapons)
+        self._number_of_arrows = self._level_start_state.number_of_arrows
+        self._number_of_explosions = self._level_start_state.number_of_explosions
+        self._sword_energy = self._level_start_state.sword_energy
